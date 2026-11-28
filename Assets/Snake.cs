@@ -9,16 +9,14 @@ public class Snake : MonoBehaviour
     public Transform segmentPrefab;
     public int initialSize = 4;
 
-    // Variabile pentru swipe control
     private Vector2 _startTouchPosition, _endTouchPosition;
-    public float swipeThreshold = 50f; // Prag minim pentru un swipe
+    public float swipeThreshold = 50f;
 
     private void Start()
     {
         _segments = new List<Transform>();
         _segments.Add(this.transform);
 
-        // Adaugă segmente inițiale
         for (int i = 1; i < initialSize; i++)
         {
             Grow();
@@ -27,7 +25,6 @@ public class Snake : MonoBehaviour
 
     private void Update()
     {
-        // Mișcare în funcție de tastele apăsate (pentru desktop)
         if (Input.GetKeyDown(KeyCode.W) && _direction != Vector2.down)
         {
             _direction = Vector2.up;
@@ -45,7 +42,6 @@ public class Snake : MonoBehaviour
             _direction = Vector2.right;
         }
 
-        // Detectează swipe-urile (pentru mobil)
         DetectSwipe();
     }
 
@@ -68,7 +64,6 @@ public class Snake : MonoBehaviour
                 {
                     if (Mathf.Abs(swipeDelta.x) > Mathf.Abs(swipeDelta.y))
                     {
-                        // Swipe orizontal
                         if (swipeDelta.x > 0 && _direction != Vector2.left)
                         {
                             _direction = Vector2.right;
@@ -80,7 +75,6 @@ public class Snake : MonoBehaviour
                     }
                     else
                     {
-                        // Swipe vertical
                         if (swipeDelta.y > 0 && _direction != Vector2.down)
                         {
                             _direction = Vector2.up;
@@ -97,13 +91,11 @@ public class Snake : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Mișcarea segmentelor (de la coadă la cap)
         for (int i = _segments.Count - 1; i > 0; i--)
         {
             _segments[i].position = _segments[i - 1].position;
         }
 
-        // Mișcarea capului în direcția setată
         this.transform.position = new Vector3(
             Mathf.Round(this.transform.position.x) + _direction.x,
             Mathf.Round(this.transform.position.y) + _direction.y,
@@ -113,7 +105,6 @@ public class Snake : MonoBehaviour
 
     private void Grow()
     {
-        // Creează un nou segment și îl adaugă în lista de segmente
         Transform segment = Instantiate(this.segmentPrefab);
         segment.position = _segments[_segments.Count - 1].position;
 
@@ -122,18 +113,15 @@ public class Snake : MonoBehaviour
 
     private void ResetState()
     {
-        // Distruge toate segmentele, în afară de cap
         for (int i = 1; i < _segments.Count; i++)
         {
             Destroy(_segments[i].gameObject);
         }
 
-        // Resetează lista de segmente și poziția
         _segments.Clear();
         _segments.Add(this.transform);
         this.transform.position = Vector3.zero;
 
-        // Recreează segmentele inițiale
         for (int i = 1; i < initialSize; i++)
         {
             Grow();
@@ -142,12 +130,10 @@ public class Snake : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Crește șarpele când mănâncă "Food"
         if (other.tag == "Food")
         {
             Grow();
         }
-        // Resetează starea când șarpele lovește un obstacol
         else if (other.tag == "Obstacle")
         {
             ResetState();
